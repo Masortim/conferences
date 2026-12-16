@@ -1,0 +1,156 @@
+{
+  "version": 2,
+  "events": [
+    {
+      "id": "agroneweek",
+      "title": "Агронеделя",
+      "fullTitle": "Сибирская аграрная неделя",
+      "category": "Выставка",
+      "url": "https://sibagroweek.ru/",
+      "note": "Международная агропромышленная выставка и Новосибирский агропродовольственный форум. Даты следующей недели обычно объявляют летом.",
+      "expectedMonth": "2027-11",
+      "editions": [
+        {
+          "id": "evt-mwwsolkj-n8zf0o-1",
+          "start": "2027-11-09",
+          "end": "2027-11-11",
+          "place": "Новосибирская область · экспонентов-2026",
+          "url": "",
+          "note": "",
+          "source": "auto",
+          "sourceUrl": "https://sibagroweek.ru/",
+          "checkedAt": "2026-12-15T23:31:32.312Z",
+          "tentative": false
+        },
+        {
+          "id": "evt-mw7w95ux-j5slu6-1",
+          "start": "2026-11-10",
+          "end": "2026-11-12",
+          "place": "Новосибирск · МВК «Новосибирск Экспоцентр», ул. Станционная, 104",
+          "url": "https://sibagroweek.ru/",
+          "note": "",
+          "source": "manual",
+          "sourceUrl": "https://sibagroweek.ru/",
+          "checkedAt": "2026-11-24T22:27:27.322Z",
+          "tentative": false
+        }
+      ],
+      "regions": [],
+      "historyNote": "2025 — 5–7 ноября",
+      "sync": {
+        "enabled": true,
+        "sources": [
+          "https://sibagroweek.ru/"
+        ],
+        "lastSync": "2026-12-15T23:31:32.312Z",
+        "lastResult": "9–11 ноября 2027 · Новосибирская область · экспонентов-2026",
+        "lastError": ""
+      },
+      "createdAt": "2026-11-08T12:50:45.826Z"
+    },
+    {
+      "id": "technoprom",
+      "title": "Технопром",
+      "fullTitle": "Международный форум технологического развития",
+      "category": "Форум",
+      "url": "https://форумтехнопром.рф/",
+      "note": "XIII форум прошёл 26–28 августа 2026 года. Даты 2027 года пока не объявлены — уточняйте на официальном сайте.",
+      "expectedMonth": "2027-08",
+      "editions": [
+        {
+          "id": "evt-mwa311n7-4jg59c-1",
+          "start": "2027-08-26",
+          "end": "2027-08-28",
+          "place": "Новосибирск",
+          "url": "",
+          "note": "",
+          "source": "auto",
+          "sourceUrl": "https://форумтехнопром.рф/",
+          "checkedAt": "2026-12-15T23:31:32.312Z",
+          "tentative": true
+        },
+        {
+          "id": "evt-mw822ji6-nlztek-8",
+          "start": "2026-08-26",
+          "end": "2026-08-28",
+          "place": "Новосибирск · МВК «Новосибирск Экспоцентр», ул. Станционная, 104",
+          "url": "",
+          "note": "",
+          "source": "manual",
+          "sourceUrl": "",
+          "checkedAt": "",
+          "tentative": false
+        }
+      ],
+      "regions": [],
+      "historyNote": "2026 — 26–28 августа",
+      "sync": {
+        "enabled": true,
+        "sources": [
+          "https://форумтехнопром.рф/"
+        ],
+        "lastSync": "2026-12-15T23:31:32.312Z",
+        "lastResult": "26–28 августа 2027 · Новосибирск",
+        "lastError": ""
+      },
+      "createdAt": "2026-11-08T12:50:45.826Z"
+    },
+    {
+      "id": "field-day",
+      "title": "День поля",
+      "fullTitle": "День поля Новосибирской области",
+      "category": "День поля",
+      "url": "https://mcx.nso.ru/page/4561",
+      "note": "Обычно проходит в конце июля — начале августа. Точную дату публикует Минсельхоз Новосибирской области.",
+      "expectedMonth": "2027-07",
+      "editions": [
+        {
+          "id": "evt-mwa31206-lm0rc8-2",
+          "start": "2027-07-16",
+          "end": "2027-07-18",
+          "place": "Алтайский край",
+          "url": "",
+          "note": "",
+          "source": "auto",
+          "sourceUrl": "https://russian-field-day.ru/",
+          "checkedAt": "2026-12-15T23:31:32.312Z",
+          "tentative": false
+        },
+        {
+          "id": "evt-mw800zjk-od5k7a-4",
+          "start": "2026-07-16",
+          "end": "2026-07-18",
+          "place": "Алтайский край · ЭКСПОНЕНТАМ",
+          "url": "",
+          "note": "",
+          "source": "auto",
+          "sourceUrl": "https://russian-field-day.ru/",
+          "checkedAt": "2026-12-13T10:22:37.627Z",
+          "tentative": false
+        }
+      ],
+      "regions": [],
+      "historyNote": "",
+      "sync": {
+        "enabled": true,
+        "sources": [
+          "https://russian-field-day.ru/"
+        ],
+        "lastSync": "2026-12-15T23:31:32.312Z",
+        "lastResult": "16–18 июля 2027 · Алтайский край",
+        "lastError": ""
+      },
+      "createdAt": "2026-11-08T12:50:45.826Z"
+    }
+  ],
+  "settings": {
+    "showPast": true,
+    "showTentative": true,
+    "showHero": true,
+    "openOnStartup": false,
+    "autoSync": true,
+    "syncIntervalHours": 12,
+    "lastSyncAt": "2026-12-15T23:31:32.312Z",
+    "lastSyncSummary": "Обновление завершено — изменений нет"
+  }
+}
