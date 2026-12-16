@@ -97,8 +97,7 @@ const DEFAULT_EVENTS = [
     fullTitle: 'Всероссийский день поля',
     category: 'День поля',
     url: 'https://russian-field-day.ru/',
-    note: 'Всероссийский день поля ежегодно меняет регион; в плагине учитываются только Новосибирская область и Алтайский край.',
-    regions: ['Новосибирская область', 'Новосибирск', 'Алтай'],
+    note: 'Всероссийский день поля ежегодно меняет регион; даты и место синхронизируются с официального сайта.',
     sync: { sources: ['https://russian-field-day.ru/'] },
   },
 ];
@@ -1152,26 +1151,109 @@ function cleanVenueLabel(value) {
 }
 
 function extractPlaceNear(text, index) {
-  const around = text.slice(Math.max(0, index - 350), Math.min(text.length, index + 450));
+  const value = String(text || '');
+  // Prefer the sentence containing the date: pages often mention last year's
+  // region elsewhere, and a wide symmetric window can incorrectly attach it.
+  const sentenceStart = Math.max(
+    value.lastIndexOf('\n', index - 1),
+    value.lastIndexOf('.', index - 1),
+    value.lastIndexOf('!', index - 1),
+    value.lastIndexOf('?', index - 1),
+  ) + 1;
+  const boundaries = ['\n', '.', '!', '?']
+    .map((separator) => value.indexOf(separator, index))
+    .filter((position) => position >= 0);
+  const sentenceEnd = boundaries.length ? Math.min(...boundaries) : value.length;
+  const sentence = value.slice(sentenceStart, sentenceEnd);
+  const dateOffset = Math.max(0, index - sentenceStart);
+  const afterDate = sentence.slice(dateOffset);
+  const beforeDate = sentence.slice(0, dateOffset);
+
+  // Location normally follows the date ("16–18 июля 2027 года в Москве").
+  // Search it first so that a venue mentioned for another edition is not used.
+  const contexts = [
+    afterDate,
+    beforeDate,
+    sentence,
+    value.slice(Math.max(0, index - 180), index + 240),
+  ];
+  const cityNames = [
+    ['Санкт-Петербурге', 'Санкт-Петербург'],
+    ['Санкт-Петербург', 'Санкт-Петербург'],
+    ['Москве', 'Москва'],
+    ['Москва', 'Москва'],
+    ['Новосибирске', 'Новосибирск'],
+    ['Новосибирск', 'Новосибирск'],
+    ['Барнауле', 'Барнаул'],
+    ['Барнаул', 'Барнаул'],
+    ['Красноярске', 'Красноярск'],
+    ['Красноярск', 'Красноярск'],
+    ['Казани', 'Казань'],
+    ['Казань', 'Казань'],
+    ['Екатеринбурге', 'Екатеринбург'],
+    ['Екатеринбург', 'Екатеринбург'],
+    ['Волгограде', 'Волгоград'],
+    ['Волгоград', 'Волгоград'],
+    ['Омске', 'Омск'],
+    ['Омск', 'Омск'],
+    ['Самаре', 'Самара'],
+    ['Самара', 'Самара'],
+    ['Ростове-на-Дону', 'Ростов-на-Дону'],
+    ['Ростов-на-Дону', 'Ростов-на-Дону'],
+    ['Ставрополе', 'Ставрополь'],
+    ['Ставрополь', 'Ставрополь'],
+    ['Кемерове', 'Кемерово'],
+    ['Кемерово', 'Кемерово'],
+    ['Воронеже', 'Воронеж'],
+    ['Воронеж', 'Воронеж'],
+    ['Туле', 'Тула'],
+    ['Тула', 'Тула'],
+    ['Минске', 'Минск'],
+    ['Минск', 'Минск'],
+  ];
   const parts = [];
+  let locationFound = false;
 
-  const region =
-    /([А-ЯЁ][а-яё-]+\s+(?:край|крае|края|область|области)|Республика\s+[А-ЯЁ][а-яё-]+)/.exec(
-      around,
-    );
-  if (region) parts.push(normalizeRegionLabel(region[1]));
+  for (const context of contexts) {
+    const region =
+      /([А-ЯЁ][а-яё-]+\s+(?:край|крае|края|область|области)|Республика\s+[А-ЯЁ][а-яё-]+)/.exec(
+        context,
+      );
+    const city = cityNames.find(([form]) => {
+      const cityPattern = new RegExp(
+        `(?:^|[^а-яё])(?:в|во)\\s+${form}(?![а-яё])|` +
+          `(?:^|[^а-яё])(?:г\\.|город(?:е)?)\\s*${form}(?![а-яё])`,
+        'i',
+      );
+      return cityPattern.test(context);
+    });
 
-  const venue =
-    /((?:МВК|МВЦ|КВЦ|Экспоцентр|ЭКСПО|конгресс-?центр|выставочный (?:центр|комплекс)|Сибирский агропарк|агропарк|учхоз|КФХ)\s*[^.;:\n]{0,70})/i.exec(
-      around,
-    );
+    if (region) parts.push(normalizeRegionLabel(region[1]));
+    if (city) parts.push(city[1]);
 
-  if (venue) {
-    const cleaned = cleanVenueLabel(venue[1]);
-    if (cleaned) parts.push(cleaned);
-  } else {
-    const city = /(?:г\.\s*|город\s+)([А-ЯЁ][а-яё-]+(?:-[А-ЯЁ][а-яё-]+)?)/.exec(around);
-    if (city) parts.push(cleanText(city[1]));
+    const venue =
+      /((?:МВК|МВЦ|КВЦ|Экспоцентр|Крокус Экспо|ВДНХ|Тимирязев Центр|ЭКСПО|конгресс-?центр|выставочный (?:центр|комплекс)|Сибирский агропарк|агропарк|учхоз|КФХ)\s*[^.;:\n]{0,70})/i.exec(
+        context,
+      );
+    if (venue) {
+      const cleaned = cleanVenueLabel(venue[1]);
+      if (cleaned) parts.push(cleaned);
+    }
+
+    if (region || city || venue) {
+      locationFound = true;
+      break;
+    }
+  }
+
+  if (!locationFound) {
+    for (const context of contexts) {
+      const city = /(?:г\.\s*|город(?:е)?\s+)([А-ЯЁ][а-яё-]+(?:-[А-ЯЁ][а-яё-]+)?)/.exec(context);
+      if (city) {
+        parts.push(cleanText(city[1]));
+        break;
+      }
+    }
   }
 
   const unique = [];
@@ -1180,7 +1262,6 @@ function extractPlaceNear(text, index) {
       unique.push(part);
     }
   });
-
   return unique.join(' · ').slice(0, 190);
 }
 
@@ -1349,7 +1430,10 @@ function applySyncCandidate(event, candidate, nowISO, nowDay, options) {
       same.end = candidate.end;
       changed = true;
     }
-    if (candidate.place && !same.place) {
+    if (
+      candidate.place &&
+      (!same.place || (same.source !== 'manual' && same.place !== candidate.place))
+    ) {
       same.place = candidate.place;
       changed = true;
     }

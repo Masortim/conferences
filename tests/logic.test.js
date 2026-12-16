@@ -496,7 +496,7 @@ test('normalizeData: события по умолчанию и настройк�
   });
 
   const fieldDay = seeded.events.find((event) => event.id === 'field-day');
-  assert.deepEqual(fieldDay.regions, ['Новосибирская область', 'Новосибирск', 'Алтай']);
+  assert.deepEqual(fieldDay.regions, []);
 
   assert.deepEqual(seeded.settings, api.DEFAULT_SETTINGS);
 
@@ -883,6 +883,52 @@ test('повторная синхронизация подтверждает д�
   assert.equal(result.event.editions[0].tentative, false);
   assert.equal(api.getEventState(result.event, NOW).kind, 'upcoming');
   assert.equal(api.getEventState(result.event, NOW).days, 291);
+});
+
+test('извлечение места привязано к найденной дате, а не к старому региону на странице', () => {
+  const page = `
+<html><head><title>Всероссийский день поля</title></head><body>
+<p>В прошлом году День поля прошёл в Алтайском крае.</p>
+<p>Всероссийский день поля 16–18 июля 2027 года состоится в Москве.</p>
+</body></html>`;
+  const parsed = api.parseEventPage(page, {
+    title: 'День поля',
+    nowDay: NOW,
+    sourceUrl: 'https://russian-field-day.ru/',
+  });
+  const candidate = api.pickSyncCandidate(parsed.candidates, NOW);
+
+  assert.ok(candidate);
+  assert.equal(candidate.start, '2027-07-16');
+  assert.equal(candidate.place, 'Москва');
+});
+
+test('повторная синхронизация обновляет автоматически найденное место, не затирая ручное', async () => {
+  const page = `<html><head><title>День поля 2027</title></head><body>
+  <p>Всероссийский день поля 16–18 июля 2027 года состоится в Москве.</p>
+  </body></html>`;
+  const sourceUrl = 'https://russian-field-day.ru/';
+  const event = api.normalizeEvent({
+    id: 'field-day',
+    title: 'День поля',
+    editions: [{
+      start: '2027-07-16', end: '2027-07-18', place: 'Алтайский край',
+      source: 'auto', sourceUrl,
+    }],
+    sync: { sources: [sourceUrl] },
+  });
+  const options = { nowDay: NOW, nowISO: '2026-11-08T10:00:00.000Z' };
+  const result = await api.syncEventWithFetcher(event, async () => page, options);
+
+  assert.equal(result.action, 'updated');
+  assert.equal(result.event.editions[0].place, 'Москва');
+
+  const manual = api.normalizeEvent({
+    ...event,
+    editions: [{ ...event.editions[0], source: 'manual', place: 'Алтайский край' }],
+  });
+  const protectedResult = await api.syncEventWithFetcher(manual, async () => page, options);
+  assert.equal(protectedResult.event.editions[0].place, 'Алтайский край');
 });
 
 test('syncEventWithFetcher обновляет событие и пишет статус', async () => {
