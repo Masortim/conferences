@@ -519,6 +519,32 @@ test('история в модальном окне: добавление, уд�
   const calls = [];
   const events = sampleEvents(api);
   const agroneweek = events.find((event) => event.id === 'agroneweek');
+  const toLocalISO = (date) =>
+    [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, '0'),
+      String(date.getDate()).padStart(2, '0'),
+    ].join('-');
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const upcomingStart = toLocalISO(tomorrow);
+  const pastStart = toLocalISO(yesterday);
+  agroneweek.editions = [
+    {
+      start: upcomingStart,
+      end: upcomingStart,
+      place: 'Новосибирск',
+      source: 'manual',
+    },
+    {
+      start: pastStart,
+      end: pastStart,
+      place: 'Новосибирск',
+      source: 'manual',
+    },
+  ];
   const plugin = createFakePlugin();
   plugin.upsertEvent = async (payload) => {
     calls.push(payload);
@@ -528,7 +554,7 @@ test('история в модальном окне: добавление, уд�
   modal.open();
 
   assert.equal(modal.tentative, false);
-  assert.equal(modal.nextStart, '2026-11-10');
+  assert.equal(modal.nextStart, upcomingStart);
   assert.equal(modal.history.length, 1);
   assert.equal(modal.contentEl.querySelectorAll('.ct-history-row').length, 1);
 
@@ -630,6 +656,10 @@ test('модальное окно не сохраняет дубли дат', { 
 
   const modal = new api.EventModal({}, plugin, agroneweek);
   modal.open();
+  // The sample edition may be past, so the modal can have no nearest date.
+  // Use the sample's existing date explicitly to keep the duplicate assertion
+  // independent of the wall clock.
+  modal.nextStart = agroneweek.editions[0].start;
   modal.history[0].start = modal.nextStart;
   modal.renderHistoryRows();
 
