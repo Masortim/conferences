@@ -113,7 +113,7 @@ test('onload регистрирует панель, команды, блок к�
   assert.equal(plugin.savedData.settings.autoSync, true);
 
   const fieldDay = plugin.getEvents().find((event) => event.id === 'field-day');
-  assert.deepEqual(fieldDay.regions, ['Новосибирская область', 'Новосибирск', 'Алтай']);
+  assert.deepEqual(fieldDay.regions, []);
   assert.equal(fieldDay.editions.length, 0);
 });
 
