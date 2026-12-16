@@ -275,7 +275,7 @@ test('таблица Markdown содержит места и прошлые пр
   assert.match(table, /Технопром/);
   assert.match(table, /Дата уточняется \(ориентир: август 2027\)/);
   assert.match(table, /16–18 июля 2026 · Алтайский край · Сибирский агропарк/);
-  assert.match(table, /5–7 ноября 2025 · Новосибирск/);
+  assert.match(table, /10–12 ноября 2026 · Новосибирск/);
 });
 
 test('fetchPage использует requestUrl и проверяет статус', { skip }, async () => {
@@ -316,8 +316,26 @@ test('syncEventById обновляет событие и сохраняет да
 });
 
 test('syncAll обновляет источники и не затирает ручные даты', { skip }, async () => {
-  const { plugin } = await createPlugin({ initialData: sampleData(api) });
-  plugin.fetchPage = async () => JSON_LD_2027;
+  const data = sampleData(api);
+  const agroneweekData = data.events.find((event) => event.id === 'agroneweek');
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const tomorrowISO = [
+    tomorrow.getFullYear(),
+    String(tomorrow.getMonth() + 1).padStart(2, '0'),
+    String(tomorrow.getDate()).padStart(2, '0'),
+  ].join('-');
+  agroneweekData.editions.unshift({
+    start: tomorrowISO,
+    end: tomorrowISO,
+    place: 'Новосибирск',
+    source: 'manual',
+  });
+
+  const nextYear = new Date().getFullYear() + 1;
+  const page = JSON_LD_2027.replaceAll('2027', String(nextYear));
+  const { plugin } = await createPlugin({ initialData: data });
+  plugin.fetchPage = async () => page;
 
   const results = await plugin.syncAll({ notify: true });
 
@@ -326,14 +344,19 @@ test('syncAll обновляет источники и не затирает р�
   assert.deepEqual(actions, ['added', 'added', 'conflict']);
 
   const fieldDay = plugin.getEvents().find((event) => event.id === 'field-day');
-  assert.ok(fieldDay.editions.some((edition) => edition.start === '2027-07-15'));
+  const syncedStart = `${nextYear}-07-15`;
+  assert.ok(fieldDay.editions.some((edition) => edition.start === syncedStart));
 
   const technoprom = plugin.getEvents().find((event) => event.id === 'technoprom');
-  assert.ok(technoprom.editions.some((edition) => edition.start === '2027-07-15'));
+  assert.ok(technoprom.editions.some((edition) => edition.start === syncedStart));
 
   const agroneweek = plugin.getEvents().find((event) => event.id === 'agroneweek');
-  assert.ok(!agroneweek.editions.some((edition) => edition.start === '2027-07-15'));
-  assert.match(agroneweek.sync.lastResult, /^На сайте: 15–17 июля 2027/);
+  assert.ok(!agroneweek.editions.some((edition) => edition.start === syncedStart));
+  assert.ok(
+    agroneweek.sync.lastResult.startsWith(
+      `На сайте: ${api.formatRangeRu(`${nextYear}-07-15`, `${nextYear}-07-17`)}`,
+    ),
+  );
 
   assert.ok(plugin.settings.lastSyncAt);
   assert.match(plugin.settings.lastSyncSummary, /новых дат: 2/);
